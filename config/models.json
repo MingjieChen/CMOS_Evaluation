@@ -1,12 +1,30 @@
 {
-    "harmony_lits": {
-        "id": "harmony_lits",
-        "name": "Harmony vs LITs CMOS",
-        "description": "中英混语音频成对盲测比较，重点评估英文发音是否自然标准",
-        "system_a_label": "Harmony",
-        "system_b_label": "LITs",
+    "seedtts_step10_vs_step4": {
+        "id": "seedtts_step10_vs_step4",
+        "name": "SeedTTS step10 vs step4 CMOS",
+        "description": "随机抽取 20 条中文音频，比较 flow step 10 与 flow step 4。",
+        "system_a_key": "step10",
+        "system_b_key": "step4",
+        "system_a_label": "step10",
+        "system_b_label": "step4",
         "languages": [
             "zh"
-        ]
+        ],
+        "sample_count": 20,
+        "random_seed": 2026070710
+    },
+    "seedtts_step10_vs_step6": {
+        "id": "seedtts_step10_vs_step6",
+        "name": "SeedTTS step10 vs step6 CMOS",
+        "description": "随机抽取 20 条中文音频，比较 flow step 10 与 flow step 6。",
+        "system_a_key": "step10",
+        "system_b_key": "step6",
+        "system_a_label": "step10",
+        "system_b_label": "step6",
+        "languages": [
+            "zh"
+        ],
+        "sample_count": 20,
+        "random_seed": 2026070710
     }
 }

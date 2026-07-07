@@ -8,16 +8,20 @@
 </head>
 <body class="bg-slate-50 min-h-screen flex flex-col items-center justify-center p-4">
 
-    <div class="bg-white p-10 rounded-3xl shadow-2xl text-center max-w-lg w-full">
-        <h1 class="text-3xl font-extrabold text-gray-800 mb-2">CMOS 音频评测</h1>
-        <p class="text-gray-500 mb-4">请完整听完 Audio A 和 Audio B 后，判断哪段音频更好。</p>
-        <div class="text-left bg-blue-50 text-blue-900 rounded-2xl p-4 mb-8 text-sm leading-relaxed">
-            <p class="font-bold mb-2">评测维度</p>
-            <p>重点比较中英混语音频中的英文发音是否自然、标准。</p>
+    <div class="bg-white p-8 md:p-10 rounded-2xl shadow-xl text-center max-w-xl w-full">
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-2">SeedTTS CMOS 音频评测</h1>
+        <p class="text-gray-500 mb-4">请完整听完 Audio A 和 Audio B 后，判断哪段音频整体更好。</p>
+        <div class="text-left bg-blue-50 text-blue-900 rounded-xl p-4 mb-8 text-sm leading-relaxed">
+            <p class="font-bold mb-2">评测说明</p>
+            <p>两组测试均从同一批 200 条中文音频中随机抽取 20 条，请分别完成。</p>
         </div>
-        <a href="evaluate.html"
-           class="block w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-lg shadow-lg transition">
-            开始评测
+        <a href="evaluate.html?model=seedtts_step10_vs_step4&lang=zh"
+           class="block w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-lg shadow-lg transition mb-3">
+            step10 vs step4
+        </a>
+        <a href="evaluate.html?model=seedtts_step10_vs_step6&lang=zh"
+           class="block w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-lg shadow-lg transition">
+            step10 vs step6
         </a>
     </div>
 </body>

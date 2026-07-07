@@ -28,7 +28,7 @@
                 <div>
                     <a id="back-link" href="#" class="text-sm text-gray-400 hover:text-blue-600 block mb-1">← 返回</a>
                     <h2 id="page-title" class="text-xl font-bold text-gray-800"></h2>
-                    <p id="compare-hint" class="text-xs text-gray-400 mt-1">请先完整听完 A 和 B，再判断哪段音频更好。</p>
+                    <p id="compare-hint" class="text-xs text-gray-400 mt-1">请先完整听完 A 和 B，再判断哪段音频整体更好。</p>
                 </div>
                 <div id="progress" class="text-lg font-mono font-bold text-blue-600 bg-blue-50 px-4 py-2 rounded-lg">0 / 0</div>
             </div>
@@ -36,7 +36,7 @@
             <div class="space-y-8">
                 <section class="bg-blue-50 text-blue-900 rounded-2xl p-4 text-sm leading-relaxed">
                     <h3 class="font-bold mb-2">评测维度</h3>
-                    <p>请重点比较两段中英混语音频中的英文发音是否自然、标准。</p>
+                    <p id="model-description">请重点比较两段音频的整体自然度、清晰度和听感质量。</p>
                 </section>
 
                 <section>
@@ -98,7 +98,7 @@
         ];
 
         const params = new URLSearchParams(location.search);
-        const modelId = params.get('model') || 'harmony_lits';
+        const modelId = params.get('model') || 'seedtts_step10_vs_step4';
         const lang = params.get('lang') || 'zh';
 
         let modelConfig = {};
@@ -175,22 +175,22 @@
             return heard.a && heard.b || isItemComplete(id);
         }
 
-        function systemForAudio(audioName, isHarmonyA) {
-            if (audioName === 'a') return isHarmonyA ? 'harmony' : 'lits';
-            return isHarmonyA ? 'lits' : 'harmony';
+        function systemForAudio(audioName, mapping) {
+            if (audioName === 'a') return mapping.isSystemAA ? mapping.systemAKey : mapping.systemBKey;
+            return mapping.isSystemAA ? mapping.systemBKey : mapping.systemAKey;
         }
 
         function preferredSystem(score, mapping) {
             if (score === 0) return 'tie';
             const winnerAudio = score > 0 ? 'a' : 'b';
-            return systemForAudio(winnerAudio, mapping.isHarmonyA);
+            return systemForAudio(winnerAudio, mapping);
         }
 
         function buildRating(id) {
             const mapping = mappings[id];
             const score = results[id]?.comparison_score;
-            const audioASystem = systemForAudio('a', mapping.isHarmonyA);
-            const audioBSystem = systemForAudio('b', mapping.isHarmonyA);
+            const audioASystem = systemForAudio('a', mapping);
+            const audioBSystem = systemForAudio('b', mapping);
             return {
                 comparison_score: score,
                 scale: '2=A更好, 1=A稍微更好, 0=没区别, -1=B稍微更好, -2=B更好',
@@ -199,8 +199,12 @@
                 audio_a_path: mapping.audioAPath,
                 audio_b_path: mapping.audioBPath,
                 preferred_system: preferredSystem(score, mapping),
-                lits_vs_harmony_score: audioASystem === 'lits' ? score : -score,
-                is_harmony_a: mapping.isHarmonyA,
+                system_a_key: mapping.systemAKey,
+                system_b_key: mapping.systemBKey,
+                system_a_label: mapping.systemALabel,
+                system_b_label: mapping.systemBLabel,
+                system_a_vs_system_b_score: audioASystem === mapping.systemAKey ? score : -score,
+                is_system_a_audio_a: mapping.isSystemAA,
                 timestamp: nowCST()
             };
         }
@@ -216,8 +220,10 @@
             keys = shuffleArray(Object.keys(rawData).sort((a, b) => Number(a) - Number(b)));
             if (keys.length === 0) { fail('JSON 中没有评估条目'); return; }
 
-            document.title = 'CMOS 音频评测';
-            document.getElementById('page-title').textContent = 'CMOS 音频评测';
+            document.title = modelConfig.name || 'CMOS 音频评测';
+            document.getElementById('page-title').textContent = modelConfig.name || 'CMOS 音频评测';
+            document.getElementById('model-description').textContent =
+                modelConfig.description || '请重点比较两段音频的整体自然度、清晰度和听感质量。';
             document.getElementById('back-link').href = 'index.html';
 
             document.getElementById('audio-a').addEventListener('ended', () => markHeard('a'));
@@ -230,11 +236,17 @@
 
         function ensureMapping(id, item) {
             if (!mappings[id]) {
-                const isHarmonyA = Math.random() > 0.5;
+                const isSystemAA = Math.random() > 0.5;
+                const systemAKey = item.system_a_key || modelConfig.system_a_key || 'system_a';
+                const systemBKey = item.system_b_key || modelConfig.system_b_key || 'system_b';
                 mappings[id] = {
-                    isHarmonyA,
-                    audioAPath: isHarmonyA ? item.harmony_audio : item.lits_audio,
-                    audioBPath: isHarmonyA ? item.lits_audio : item.harmony_audio,
+                    isSystemAA,
+                    systemAKey,
+                    systemBKey,
+                    systemALabel: item.system_a_label || modelConfig.system_a_label || systemAKey,
+                    systemBLabel: item.system_b_label || modelConfig.system_b_label || systemBKey,
+                    audioAPath: isSystemAA ? item.system_a_audio : item.system_b_audio,
+                    audioBPath: isSystemAA ? item.system_b_audio : item.system_a_audio,
                 };
             }
             return mappings[id];
@@ -349,6 +361,10 @@
                 score_meaning: '2=A更好, 1=A稍微更好, 0=没区别, -1=B稍微更好, -2=B更好',
                 evaluation: 'anonymous_cmos',
                 language: lang,
+                model_id: modelId,
+                model_name: modelConfig.name,
+                system_a_key: modelConfig.system_a_key,
+                system_b_key: modelConfig.system_b_key,
                 exported_at: nowCST(),
                 total: keys.length,
                 rated: keys.filter(isItemComplete).length
